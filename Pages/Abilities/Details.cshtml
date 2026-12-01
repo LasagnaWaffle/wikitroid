@@ -1,0 +1,46 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Abilities.DetailsModel
+@{
+    ViewData["Title"] = Model.Ability.Name;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("arsenal")</span>
+        <div>
+            <p class="kicker">Arsenal · Entry #@Model.Ability.AbilityId</p>
+            <h1>@Model.Ability.Name</h1>
+            <p class="sub">Type: @Model.Ability.Type</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-page="Index">@Icons.Get("back") Arsenal</a>
+        <a class="btn btn-ghost" asp-page="Edit" asp-route-id="@Model.Ability.AbilityId">@Icons.Get("edit") Edit</a>
+        <a class="btn btn-danger" asp-page="Delete" asp-route-id="@Model.Ability.AbilityId">@Icons.Get("trash") Delete</a>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="panel">
+        <h2>Ability data</h2>
+        <dl class="detail-list">
+            <dt>Name</dt><dd>@Model.Ability.Name</dd>
+            <dt>Type</dt><dd><a class="chip" asp-page="Index" asp-route-type="@Model.Ability.Type">@Model.Ability.Type</a></dd>
+        </dl>
+    </section>
+    <section class="panel">
+        <h2>Other @Model.Ability.Type abilities</h2>
+        @if (Model.SameType.Count == 0)
+        {
+            <p class="empty">No other abilities of this type.</p>
+        }
+        else
+        {
+            <ul class="link-list">
+                @foreach (var a in Model.SameType)
+                {
+                    <li><a asp-page="Details" asp-route-id="@a.AbilityId">@a.Name</a></li>
+                }
+            </ul>
+        }
+    </section>
+</div>

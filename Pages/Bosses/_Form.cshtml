@@ -1,0 +1,10 @@
+@model Boss
+<partial name="_FormErrors" />
+<div class="form-grid">
+    <div class="field">
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" required maxlength="50" autocomplete="off" />
+        <small class="hint">Health is set per game, on each game's details page.</small>
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+</div>

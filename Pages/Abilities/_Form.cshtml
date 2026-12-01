@@ -1,0 +1,21 @@
+@model Ability
+@{
+    var types = ViewData["Types"] as IEnumerable<string> ?? [];
+}
+<partial name="_FormErrors" />
+<div class="form-grid">
+    <div class="field">
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" required maxlength="50" autocomplete="off" />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Type">Type</label>
+        <input asp-for="Type" required maxlength="30" list="ability-types" autocomplete="off" />
+        <datalist id="ability-types">
+            @foreach (var t in types) { <option value="@t"></option> }
+        </datalist>
+        <small class="hint">Pick an existing type or enter a new one</small>
+        <span asp-validation-for="Type" class="field-error"></span>
+    </div>
+</div>

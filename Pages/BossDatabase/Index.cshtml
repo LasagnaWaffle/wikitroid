@@ -1,0 +1,100 @@
+@page
+@model Wikitroid.Pages.BossDatabase.IndexModel
+@{
+    ViewData["Title"] = "Boss database";
+    const string defaultSort = Wikitroid.Pages.BossDatabase.IndexModel.DefaultSort;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon page-icon-danger">@Icons.Get("bossdb")</span>
+        <div>
+            <p class="kicker">Threats · Analysis</p>
+            <h1>Boss database</h1>
+            <p class="sub">Every logged boss encounter, read from the GameBossView view</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-page="/Bosses/Index">@Icons.Get("threats") Manage bosses</a>
+    </div>
+</div>
+
+<section class="panel">
+    <form method="get" class="toolbar" role="search">
+        <label class="field">
+            <span>Game</span>
+            <select name="game" data-autosubmit>
+                <option value="">All games</option>
+                @foreach (var g in Model.Games)
+                {
+                    <option value="@g" selected="@(Model.Game == g)">@g</option>
+                }
+            </select>
+        </label>
+        <label class="field field-grow">
+            <span>Boss name</span>
+            <input type="search" name="q" value="@Model.Search" placeholder="e.g. Ridley" maxlength="50" />
+        </label>
+        <label class="field">
+            <span>Minimum health</span>
+            <input type="number" name="minHealth" value="@Model.MinHealth" min="0" step="1" placeholder="0" />
+        </label>
+        <label class="field">
+            <span>Sort by</span>
+            <select name="sort" data-autosubmit>
+                <option value="health_desc" selected="@((Model.Sort ?? defaultSort) == "health_desc")">Health: high to low</option>
+                <option value="health" selected="@(Model.Sort == "health")">Health: low to high</option>
+                <option value="year" selected="@(Model.Sort == "year")">Release year</option>
+                <option value="game" selected="@(Model.Sort == "game")">Game name</option>
+                <option value="boss" selected="@(Model.Sort == "boss")">Boss name</option>
+            </select>
+        </label>
+        <div class="toolbar-actions">
+            <button type="submit" class="btn btn-ghost">@Icons.Get("search") Filter</button>
+            @if (Model.IsFiltered)
+            {
+                <a class="btn btn-link" asp-page="Index">Clear</a>
+            }
+        </div>
+    </form>
+
+    <dl class="stat-strip">
+        <div><dt>Encounters</dt><dd>@Model.Rows.TotalCount</dd></div>
+        <div><dt>Peak health</dt><dd>@Model.MatchMaxHealth.ToString("N0")</dd></div>
+        <div><dt>Average health</dt><dd>@Model.MatchAverageHealth.ToString("N0")</dd></div>
+    </dl>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="empty">No boss encounters match those filters.</p>
+    }
+    else
+    {
+        var max = Math.Max(1, Model.MatchMaxHealth);
+        <div class="table-wrap">
+            <table class="hud-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Html.SortLink("Boss", "boss", defaultSort)</th>
+                        <th scope="col">@Html.SortLink("Game", "game", defaultSort)</th>
+                        <th scope="col">@Html.SortLink("Year", "year", defaultSort)</th>
+                        <th scope="col" class="bar-col">Relative health</th>
+                        <th scope="col" class="num">@Html.SortLink("Health", "health", defaultSort)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr>
+                            <td><a class="row-link" asp-page="/Bosses/Index" asp-route-q="@r.BossName">@r.BossName</a></td>
+                            <td><a asp-page="/Games/Index" asp-route-q="@r.GameName">@r.GameName</a></td>
+                            <td>@r.ReleaseYear</td>
+                            <td class="bar-col"><span class="bar"><span style="width:@(Math.Max(2, r.Health * 100 / max))%"></span></span></td>
+                            <td class="num">@r.Health.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Rows" />
+    }
+</section>

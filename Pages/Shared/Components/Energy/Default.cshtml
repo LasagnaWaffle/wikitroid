@@ -1,0 +1,24 @@
+@model Wikitroid.ViewComponents.EnergyReadout
+@if (Model.Total is int total)
+{
+    var shown = Math.Min(Model.FullTanks, Wikitroid.ViewComponents.EnergyReadout.MaxTanksShown);
+    <div class="energy" role="status" aria-label="Energy: @total records in the archive" title="@total records across all sections">
+        <span class="energy-label">Energy</span>
+        @if (shown > 0)
+        {
+            <span class="energy-tanks" aria-hidden="true">
+                @for (var i = 0; i < shown; i++) { <span class="tank"></span> }
+            </span>
+        }
+        <span class="energy-value" aria-hidden="true">@Model.Reserve.ToString("00")</span>
+        <span class="energy-total" aria-hidden="true">@total rec</span>
+    </div>
+}
+else
+{
+    <div class="energy energy-offline" role="status" title="Database unreachable">
+        <span class="energy-label">Energy</span>
+        <span class="energy-value">--</span>
+        <span class="energy-total">Link lost</span>
+    </div>
+}

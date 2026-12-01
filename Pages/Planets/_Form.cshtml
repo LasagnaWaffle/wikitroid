@@ -1,0 +1,9 @@
+@model Planet
+<partial name="_FormErrors" />
+<div class="form-grid">
+    <div class="field">
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" required maxlength="50" autocomplete="off" />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+</div>

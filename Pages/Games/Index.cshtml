@@ -1,0 +1,83 @@
+@page
+@model Wikitroid.Pages.Games.IndexModel
+@{
+    ViewData["Title"] = "Logbook";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("logbook")</span>
+        <div>
+            <p class="kicker">Logbook</p>
+            <h1>Games</h1>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" asp-page="Create">@Icons.Get("plus") New game</a>
+    </div>
+</div>
+
+<section class="panel">
+    <form method="get" class="toolbar" role="search">
+        <label class="field field-grow">
+            <span>Search by name</span>
+            <input type="search" name="q" value="@Model.Search" placeholder="e.g. Prime" maxlength="100" />
+        </label>
+        <label class="field">
+            <span>Release year</span>
+            <select name="year" data-autosubmit>
+                <option value="">All years</option>
+                @foreach (var y in Model.Years)
+                {
+                    <option value="@y" selected="@(Model.Year == y)">@y</option>
+                }
+            </select>
+        </label>
+        <input type="hidden" name="sort" value="@Model.Sort" />
+        <div class="toolbar-actions">
+            <button type="submit" class="btn btn-ghost">@Icons.Get("search") Search</button>
+            @if (Model.IsFiltered)
+            {
+                <a class="btn btn-link" asp-page="Index">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Games.Count == 0)
+    {
+        <p class="empty">No games match those filters.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="hud-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Html.SortLink("Name", "name")</th>
+                        <th scope="col">@Html.SortLink("Released", "year")</th>
+                        <th scope="col" class="num">Platforms</th>
+                        <th scope="col" class="num">Characters</th>
+                        <th scope="col" class="num">@Html.SortLink("Bosses", "bosses")</th>
+                        <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var g in Model.Games)
+                    {
+                        <tr>
+                            <td><a class="row-link" asp-page="Details" asp-route-id="@g.GameId">@g.Name</a></td>
+                            <td>@g.ReleaseYear</td>
+                            <td class="num">@g.Platforms</td>
+                            <td class="num">@g.Characters</td>
+                            <td class="num">@g.Bosses</td>
+                            <td class="actions-col">
+                                <a class="btn btn-ghost btn-sm" asp-page="Edit" asp-route-id="@g.GameId" aria-label="Edit @g.Name">Edit</a>
+                                <a class="btn btn-danger btn-sm" asp-page="Delete" asp-route-id="@g.GameId" aria-label="Delete @g.Name">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Games" />
+    }
+</section>

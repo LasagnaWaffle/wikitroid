@@ -1,0 +1,46 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Enemies.DetailsModel
+@{
+    ViewData["Title"] = Model.Enemy.Name;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("bestiary")</span>
+        <div>
+            <p class="kicker">Bestiary · Entry #@Model.Enemy.EnemyId</p>
+            <h1>@Model.Enemy.Name</h1>
+            <p class="sub">Species: @Model.Enemy.Species</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-page="Index">@Icons.Get("back") Bestiary</a>
+        <a class="btn btn-ghost" asp-page="Edit" asp-route-id="@Model.Enemy.EnemyId">@Icons.Get("edit") Edit</a>
+        <a class="btn btn-danger" asp-page="Delete" asp-route-id="@Model.Enemy.EnemyId">@Icons.Get("trash") Delete</a>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="panel">
+        <h2>Scan data</h2>
+        <dl class="detail-list">
+            <dt>Name</dt><dd>@Model.Enemy.Name</dd>
+            <dt>Species</dt><dd><a class="chip" asp-page="Index" asp-route-species="@Model.Enemy.Species">@Model.Enemy.Species</a></dd>
+        </dl>
+    </section>
+    <section class="panel">
+        <h2>Other @Model.Enemy.Species specimens</h2>
+        @if (Model.SameSpecies.Count == 0)
+        {
+            <p class="empty">No other enemies of this species.</p>
+        }
+        else
+        {
+            <ul class="link-list">
+                @foreach (var e in Model.SameSpecies)
+                {
+                    <li><a asp-page="Details" asp-route-id="@e.EnemyId">@e.Name</a></li>
+                }
+            </ul>
+        }
+    </section>
+</div>

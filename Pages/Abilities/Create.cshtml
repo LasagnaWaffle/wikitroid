@@ -1,0 +1,25 @@
+@page
+@model Wikitroid.Pages.Abilities.CreateModel
+@{
+    ViewData["Title"] = "New ability";
+    ViewData["Types"] = Model.Types;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("arsenal")</span>
+        <div>
+            <p class="kicker">Arsenal · New entry</p>
+            <h1>Add an ability</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-narrow">
+    <form method="post">
+        <partial name="_Form" for="Ability" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save ability</button>
+            <a class="btn btn-link" asp-page="Index">Cancel</a>
+        </div>
+    </form>
+</section>

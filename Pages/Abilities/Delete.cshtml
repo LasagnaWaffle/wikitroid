@@ -1,0 +1,28 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Abilities.DeleteModel
+@{
+    ViewData["Title"] = "Delete ability";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon page-icon-danger">@Icons.Get("trash")</span>
+        <div>
+            <p class="kicker">Arsenal · Delete entry</p>
+            <h1>@Model.Ability.Name</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-danger panel-narrow">
+    <h2>Confirm deletion</h2>
+    <dl class="detail-list">
+        <dt>Name</dt><dd>@Model.Ability.Name</dd>
+        <dt>Type</dt><dd>@Model.Ability.Type</dd>
+    </dl>
+    <form method="post" data-confirm="Permanently delete &quot;@Model.Ability.Name&quot;? This cannot be undone.">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">@Icons.Get("trash") Delete ability</button>
+            <a class="btn btn-link" asp-page="Details" asp-route-id="@Model.Ability.AbilityId">Cancel</a>
+        </div>
+    </form>
+</section>

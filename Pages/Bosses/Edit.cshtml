@@ -1,0 +1,24 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Bosses.EditModel
+@{
+    ViewData["Title"] = "Edit boss";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("threats")</span>
+        <div>
+            <p class="kicker">Threats · Edit entry</p>
+            <h1>@Model.OriginalName</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-narrow">
+    <form method="post">
+        <partial name="_Form" for="Boss" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-link" asp-page="Details" asp-route-id="@Model.Boss.BossId">Cancel</a>
+        </div>
+    </form>
+</section>

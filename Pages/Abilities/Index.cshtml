@@ -1,0 +1,77 @@
+@page
+@model Wikitroid.Pages.Abilities.IndexModel
+@{
+    ViewData["Title"] = "Arsenal";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("arsenal")</span>
+        <div>
+            <p class="kicker">Arsenal</p>
+            <h1>Abilities</h1>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" asp-page="Create">@Icons.Get("plus") New ability</a>
+    </div>
+</div>
+
+<section class="panel">
+    <form method="get" class="toolbar" role="search">
+        <label class="field field-grow">
+            <span>Search by name</span>
+            <input type="search" name="q" value="@Model.Search" placeholder="e.g. Beam" maxlength="50" />
+        </label>
+        <label class="field">
+            <span>Type</span>
+            <select name="type" data-autosubmit>
+                <option value="">All types</option>
+                @foreach (var t in Model.Types)
+                {
+                    <option value="@t" selected="@(Model.Type == t)">@t</option>
+                }
+            </select>
+        </label>
+        <input type="hidden" name="sort" value="@Model.Sort" />
+        <div class="toolbar-actions">
+            <button type="submit" class="btn btn-ghost">@Icons.Get("search") Search</button>
+            @if (Model.IsFiltered)
+            {
+                <a class="btn btn-link" asp-page="Index">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Abilities.Count == 0)
+    {
+        <p class="empty">No abilities match those filters.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="hud-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Html.SortLink("Name", "name")</th>
+                        <th scope="col">@Html.SortLink("Type", "type")</th>
+                        <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Abilities)
+                    {
+                        <tr>
+                            <td><a class="row-link" asp-page="Details" asp-route-id="@a.AbilityId">@a.Name</a></td>
+                            <td><a class="chip" asp-page="Index" asp-route-type="@a.Type">@a.Type</a></td>
+                            <td class="actions-col">
+                                <a class="btn btn-ghost btn-sm" asp-page="Edit" asp-route-id="@a.AbilityId" aria-label="Edit @a.Name">Edit</a>
+                                <a class="btn btn-danger btn-sm" asp-page="Delete" asp-route-id="@a.AbilityId" aria-label="Delete @a.Name">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Abilities" />
+    }
+</section>

@@ -1,0 +1,25 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Areas.EditModel
+@{
+    ViewData["Title"] = "Edit area";
+    ViewData["Planets"] = Model.Planets;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("area")</span>
+        <div>
+            <p class="kicker">Star Map · Edit area</p>
+            <h1>@Model.OriginalName</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-narrow">
+    <form method="post">
+        <partial name="_Form" for="Area" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-link" asp-page="Details" asp-route-id="@Model.Area.AreaId">Cancel</a>
+        </div>
+    </form>
+</section>

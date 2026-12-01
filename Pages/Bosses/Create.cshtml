@@ -1,0 +1,24 @@
+@page
+@model Wikitroid.Pages.Bosses.CreateModel
+@{
+    ViewData["Title"] = "New boss";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("threats")</span>
+        <div>
+            <p class="kicker">Threats · New entry</p>
+            <h1>Add a boss</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-narrow">
+    <form method="post">
+        <partial name="_Form" for="Boss" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save boss</button>
+            <a class="btn btn-link" asp-page="Index">Cancel</a>
+        </div>
+    </form>
+</section>

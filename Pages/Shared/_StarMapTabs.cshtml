@@ -1,0 +1,6 @@
+@model string
+<nav class="sub-tabs" aria-label="Star Map">
+    <a asp-page="/Planets/Index" class="@(Model == "planets" ? "active" : null)" aria-current="@(Model == "planets" ? "page" : null)">@Icons.Get("starmap") Planets</a>
+    <a asp-page="/Areas/Index" class="@(Model == "areas" ? "active" : null)" aria-current="@(Model == "areas" ? "page" : null)">@Icons.Get("area") Areas</a>
+    <a asp-page="/PlanetScanner/Index">@Icons.Get("scanner") Planet scanner</a>
+</nav>

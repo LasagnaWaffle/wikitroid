@@ -1,0 +1,178 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Games.DetailsModel
+@{
+    ViewData["Title"] = Model.Game.Name;
+    var selectedPlatforms = Model.PlatformOptions.Where(p => p.Selected).ToList();
+    var selectedCharacters = Model.CharacterOptions.Where(c => c.Selected).ToList();
+    var maxHealth = Model.Bosses.Count == 0 ? 1 : Model.Bosses.Max(b => b.Health);
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("logbook")</span>
+        <div>
+            <p class="kicker">Logbook · Entry #@Model.Game.GameId</p>
+            <h1>@Model.Game.Name</h1>
+            <p class="sub">Released @Model.Game.ReleaseYear</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-page="Index">@Icons.Get("back") Logbook</a>
+        <a class="btn btn-ghost" asp-page="Edit" asp-route-id="@Model.Game.GameId">@Icons.Get("edit") Edit</a>
+        <a class="btn btn-danger" asp-page="Delete" asp-route-id="@Model.Game.GameId">@Icons.Get("trash") Delete</a>
+    </div>
+</div>
+
+<dl class="stat-strip">
+    <div><dt>Release year</dt><dd>@Model.Game.ReleaseYear</dd></div>
+    <div><dt>Platforms</dt><dd>@selectedPlatforms.Count</dd></div>
+    <div><dt>Characters</dt><dd>@selectedCharacters.Count</dd></div>
+    <div><dt>Bosses</dt><dd>@Model.Bosses.Count</dd></div>
+</dl>
+
+<div class="grid-2">
+    <section class="panel" aria-labelledby="platforms-heading">
+        <h2 id="platforms-heading">@Icons.Get("hardware") Platforms</h2>
+        <p class="link-summary">
+            @if (selectedPlatforms.Count == 0)
+            {
+                <span class="muted">Not linked to any platform yet.</span>
+            }
+            else
+            {
+                @foreach (var p in selectedPlatforms)
+                {
+                    <a class="chip" asp-page="/Platforms/Details" asp-route-id="@p.Id">@p.Name</a>
+                }
+            }
+        </p>
+        <form method="post" asp-page-handler="Platforms" asp-route-id="@Model.Game.GameId">
+            <fieldset class="check-grid">
+                <legend class="sr-only">Platforms this game was released on</legend>
+                @foreach (var p in Model.PlatformOptions)
+                {
+                    <label class="check">
+                        <input type="checkbox" name="selectedPlatforms" value="@p.Id" checked="@p.Selected" />
+                        <span class="check-box" aria-hidden="true"></span>
+                        <span class="check-text">@p.Name <small>@p.Meta</small></span>
+                    </label>
+                }
+            </fieldset>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Save platforms</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel" aria-labelledby="characters-heading">
+        <h2 id="characters-heading">@Icons.Get("personnel") Characters</h2>
+        <p class="link-summary">
+            @if (selectedCharacters.Count == 0)
+            {
+                <span class="muted">No characters linked yet.</span>
+            }
+            else
+            {
+                @foreach (var c in selectedCharacters)
+                {
+                    <a class="chip" asp-page="/Characters/Details" asp-route-id="@c.Id">@c.Name</a>
+                }
+            }
+        </p>
+        <form method="post" asp-page-handler="Characters" asp-route-id="@Model.Game.GameId">
+            <fieldset class="check-grid">
+                <legend class="sr-only">Characters appearing in this game</legend>
+                @foreach (var c in Model.CharacterOptions)
+                {
+                    <label class="check">
+                        <input type="checkbox" name="selectedCharacters" value="@c.Id" checked="@c.Selected" />
+                        <span class="check-box" aria-hidden="true"></span>
+                        <span class="check-text">@c.Name <small>@c.Meta</small></span>
+                    </label>
+                }
+            </fieldset>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Save characters</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<section class="panel" aria-labelledby="bosses-heading">
+    <h2 id="bosses-heading">@Icons.Get("threats") Bosses</h2>
+    @if (Model.Bosses.Count == 0)
+    {
+        <p class="empty">No bosses logged for this game yet.</p>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="BossHealth" asp-route-id="@Model.Game.GameId">
+            <div class="table-wrap">
+                <table class="hud-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Boss</th>
+                            <th scope="col" class="bar-col">Relative health</th>
+                            <th scope="col">Health</th>
+                            <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Bosses.Count; i++)
+                        {
+                            var b = Model.Bosses[i];
+                            <tr>
+                                <td><a class="row-link" asp-page="/Bosses/Details" asp-route-id="@b.BossId">@b.Name</a></td>
+                                <td class="bar-col">
+                                    <span class="bar"><span style="width:@(Math.Max(2, b.Health * 100 / maxHealth))%"></span></span>
+                                </td>
+                                <td>
+                                    <input type="hidden" name="bossHealth[@i].BossId" value="@b.BossId" />
+                                    <label class="sr-only" for="health-@b.BossId">Health for @b.Name</label>
+                                    <input class="input-sm" id="health-@b.BossId" type="number" name="bossHealth[@i].Health"
+                                           value="@b.Health" min="1" step="1" required />
+                                </td>
+                                <td class="actions-col">
+                                    <button type="submit" class="btn btn-danger btn-sm" formnovalidate
+                                            asp-page-handler="RemoveBoss" asp-route-id="@Model.Game.GameId" asp-route-bossId="@b.BossId"
+                                            data-confirm="Remove @b.Name from @Model.Game.Name? The boss itself is kept."
+                                            data-confirm-label="Remove">Remove</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Save health values</button>
+            </div>
+        </form>
+    }
+
+    <h3 class="subheading">Add a boss encounter</h3>
+    @if (Model.AvailableBosses.Count == 0)
+    {
+        <p class="muted">Every boss in the archive is already linked to this game. <a asp-page="/Bosses/Create">Create a new boss</a>.</p>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="AddBoss" asp-route-id="@Model.Game.GameId" class="toolbar">
+            <label class="field field-grow">
+                <span>Boss</span>
+                <select name="newBossId" required>
+                    <option value="">Choose a boss…</option>
+                    @foreach (var b in Model.AvailableBosses)
+                    {
+                        <option value="@b.BossId">@b.Name</option>
+                    }
+                </select>
+            </label>
+            <label class="field">
+                <span>Health</span>
+                <input type="number" name="newBossHealth" min="1" step="1" required placeholder="e.g. 1000" />
+            </label>
+            <div class="toolbar-actions">
+                <button type="submit" class="btn btn-primary">@Icons.Get("plus") Add boss</button>
+            </div>
+        </form>
+    }
+</section>

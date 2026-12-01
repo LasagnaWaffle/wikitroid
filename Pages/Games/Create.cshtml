@@ -1,0 +1,24 @@
+@page
+@model Wikitroid.Pages.Games.CreateModel
+@{
+    ViewData["Title"] = "New game";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("logbook")</span>
+        <div>
+            <p class="kicker">Logbook · New entry</p>
+            <h1>Add a game</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-narrow">
+    <form method="post">
+        <partial name="_Form" for="Game" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save game</button>
+            <a class="btn btn-link" asp-page="Index">Cancel</a>
+        </div>
+    </form>
+</section>

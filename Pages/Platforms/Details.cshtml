@@ -1,0 +1,45 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Platforms.DetailsModel
+@{
+    ViewData["Title"] = Model.Platform.Name;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("hardware")</span>
+        <div>
+            <p class="kicker">Hardware · Entry #@Model.Platform.PlatformId</p>
+            <h1>@Model.Platform.Name</h1>
+            <p class="sub">Released @Model.Platform.ReleaseYear</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-page="Index">@Icons.Get("back") Hardware</a>
+        <a class="btn btn-ghost" asp-page="Edit" asp-route-id="@Model.Platform.PlatformId">@Icons.Get("edit") Edit</a>
+        <a class="btn btn-danger" asp-page="Delete" asp-route-id="@Model.Platform.PlatformId">@Icons.Get("trash") Delete</a>
+    </div>
+</div>
+
+<section class="panel" aria-labelledby="games-heading">
+    <h2 id="games-heading">@Icons.Get("logbook") Games on this platform</h2>
+    @if (Model.Games.Count == 0)
+    {
+        <p class="empty">No games are linked to this platform. Link them from a game's details page.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="hud-table">
+                <thead><tr><th scope="col">Game</th><th scope="col">Released</th></tr></thead>
+                <tbody>
+                    @foreach (var g in Model.Games)
+                    {
+                        <tr>
+                            <td><a class="row-link" asp-page="/Games/Details" asp-route-id="@g.GameId">@g.Name</a></td>
+                            <td>@g.ReleaseYear</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,41 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Bosses.DeleteModel
+@{
+    ViewData["Title"] = "Delete boss";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon page-icon-danger">@Icons.Get("trash")</span>
+        <div>
+            <p class="kicker">Threats · Delete entry</p>
+            <h1>@Model.Boss.Name</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-danger panel-narrow">
+    <h2>Confirm deletion</h2>
+    <dl class="detail-list">
+        <dt>Name</dt><dd>@Model.Boss.Name</dd>
+        <dt>Encounters</dt><dd>@Model.GameLinks</dd>
+    </dl>
+
+    <form method="post" data-confirm="Permanently delete &quot;@Model.Boss.Name&quot;? This cannot be undone.">
+        @if (Model.GameLinks > 0)
+        {
+            <div class="alert alert-warning">
+                <span class="alert-tag">!</span>
+                <div>This boss appears in @Model.GameLinks game(s), each with its own health value. The database will refuse the delete while those encounters exist.</div>
+            </div>
+            <label class="check">
+                <input type="checkbox" name="removeLinks" value="true" checked />
+                <span class="check-box" aria-hidden="true"></span>
+                <span class="check-text">Also remove its @Model.GameLinks game encounters (including their health values). The games themselves are kept.</span>
+            </label>
+        }
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">@Icons.Get("trash") Delete boss</button>
+            <a class="btn btn-link" asp-page="Details" asp-route-id="@Model.Boss.BossId">Cancel</a>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,26 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "System error";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon page-icon-danger">@Icons.Get("threats")</span>
+        <div>
+            <p class="kicker">System fault</p>
+            <h1>Something went wrong</h1>
+        </div>
+    </div>
+</div>
+<section class="panel panel-danger">
+    <p>The archive terminal hit an unexpected error while handling your request.
+       If this keeps happening, check that MySQL is running and that the connection string in
+       <code>appsettings.json</code> is correct.</p>
+    @if (!string.IsNullOrEmpty(Model.RequestId))
+    {
+        <p class="muted">Request ID: <code>@Model.RequestId</code></p>
+    }
+    <div class="form-actions">
+        <a class="btn btn-primary" asp-page="/Index">Return to status</a>
+    </div>
+</section>

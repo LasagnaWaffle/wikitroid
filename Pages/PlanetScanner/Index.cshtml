@@ -1,0 +1,100 @@
+@page
+@model Wikitroid.Pages.PlanetScanner.IndexModel
+@{
+    ViewData["Title"] = "Planet scanner";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("scanner")</span>
+        <div>
+            <p class="kicker">Star Map · Scan visor</p>
+            <h1>Planet scanner</h1>
+            <p class="sub">Runs the GetAreasByPlanet stored procedure for the selected planet</p>
+        </div>
+    </div>
+</div>
+<partial name="_StarMapTabs" model="@("scanner")" />
+
+<div class="scanner-layout">
+    <section class="panel" aria-labelledby="target-heading">
+        <h2 id="target-heading">Select target</h2>
+        @if (Model.Planets.Count == 0)
+        {
+            <p class="empty">No planets on the star map. <a asp-page="/Planets/Create">Chart one</a> first.</p>
+        }
+        else
+        {
+            <form method="get" class="scan-form" data-scan-form>
+                <label class="field">
+                    <span>Planet</span>
+                    <select name="planet" required>
+                        <option value="">Choose a planet…</option>
+                        @foreach (var p in Model.Planets)
+                        {
+                            <option value="@p.Name" selected="@(Model.ScannedPlanet?.PlanetId == p.PlanetId)">@p.Name</option>
+                        }
+                    </select>
+                </label>
+                <button type="submit" class="btn btn-primary">@Icons.Get("scanner") Initiate scan</button>
+            </form>
+        }
+        <div class="radar @(Model.Results is not null ? "radar-locked" : null)" aria-hidden="true">
+            <span class="radar-sweep"></span>
+            @if (Model.Results is not null)
+            {
+                @for (var i = 0; i < Math.Min(Model.Results.Count, 12); i++)
+                {
+                    var angle = i * 137 % 360;
+                    var radius = 22 + (i * 23 % 60);
+                    <span class="radar-blip" style="--angle:@(angle)deg; --radius:@radius"></span>
+                }
+            }
+        </div>
+    </section>
+
+    <section class="panel scan-results" aria-labelledby="results-heading" aria-live="polite">
+        <h2 id="results-heading">Scan results</h2>
+        @if (Model.ErrorMessage is not null)
+        {
+            <div class="alert alert-error" role="alert"><span class="alert-tag">ERR</span><div>@Model.ErrorMessage</div></div>
+        }
+        else if (Model.Results is null)
+        {
+            <p class="empty">Awaiting target. Choose a planet and initiate a scan.</p>
+        }
+        else
+        {
+            <p class="scan-status">
+                <span class="scan-status-tag">Scan complete</span>
+                <strong>@Model.ScannedPlanet!.Name</strong> · @Model.Results.Count area(s) detected
+            </p>
+            @if (Model.FallbackReason is not null)
+            {
+                <div class="alert alert-info">
+                    <span class="alert-tag">i</span>
+                    <div>@Model.FallbackReason These results come from an equivalent direct query instead.
+                         Run <code>Database/GetAreasByPlanet.sql</code> to install a version that matches the current schema.</div>
+                </div>
+            }
+            @if (Model.Results.Count == 0)
+            {
+                <p class="empty">No areas found on this planet. <a asp-page="/Planets/Details" asp-route-id="@Model.ScannedPlanet.PlanetId">Add some</a>.</p>
+            }
+            else
+            {
+                <ol class="scan-list">
+                    @foreach (var r in Model.Results)
+                    {
+                        <li>
+                            <span class="scan-id">#@r.AreaId.ToString("000")</span>
+                            <a asp-page="/Areas/Details" asp-route-id="@r.AreaId">@r.Name</a>
+                        </li>
+                    }
+                </ol>
+            }
+            <div class="form-actions">
+                <a class="btn btn-ghost btn-sm" asp-page="/Planets/Details" asp-route-id="@Model.ScannedPlanet.PlanetId">Open planet record</a>
+            </div>
+        }
+    </section>
+</div>

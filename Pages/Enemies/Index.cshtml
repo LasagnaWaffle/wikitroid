@@ -1,0 +1,77 @@
+@page
+@model Wikitroid.Pages.Enemies.IndexModel
+@{
+    ViewData["Title"] = "Bestiary";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("bestiary")</span>
+        <div>
+            <p class="kicker">Bestiary</p>
+            <h1>Enemies</h1>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" asp-page="Create">@Icons.Get("plus") New enemy</a>
+    </div>
+</div>
+
+<section class="panel">
+    <form method="get" class="toolbar" role="search">
+        <label class="field field-grow">
+            <span>Search by name</span>
+            <input type="search" name="q" value="@Model.Search" placeholder="e.g. Zoomer" maxlength="50" />
+        </label>
+        <label class="field">
+            <span>Species</span>
+            <select name="species" data-autosubmit>
+                <option value="">All species</option>
+                @foreach (var s in Model.SpeciesOptions)
+                {
+                    <option value="@s" selected="@(Model.Species == s)">@s</option>
+                }
+            </select>
+        </label>
+        <input type="hidden" name="sort" value="@Model.Sort" />
+        <div class="toolbar-actions">
+            <button type="submit" class="btn btn-ghost">@Icons.Get("search") Search</button>
+            @if (Model.IsFiltered)
+            {
+                <a class="btn btn-link" asp-page="Index">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Enemies.Count == 0)
+    {
+        <p class="empty">No enemies match those filters.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="hud-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Html.SortLink("Name", "name")</th>
+                        <th scope="col">@Html.SortLink("Species", "species")</th>
+                        <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Enemies)
+                    {
+                        <tr>
+                            <td><a class="row-link" asp-page="Details" asp-route-id="@e.EnemyId">@e.Name</a></td>
+                            <td><a class="chip" asp-page="Index" asp-route-species="@e.Species">@e.Species</a></td>
+                            <td class="actions-col">
+                                <a class="btn btn-ghost btn-sm" asp-page="Edit" asp-route-id="@e.EnemyId" aria-label="Edit @e.Name">Edit</a>
+                                <a class="btn btn-danger btn-sm" asp-page="Delete" asp-route-id="@e.EnemyId" aria-label="Delete @e.Name">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Enemies" />
+    }
+</section>

@@ -1,0 +1,24 @@
+@page
+@model Wikitroid.Pages.Platforms.CreateModel
+@{
+    ViewData["Title"] = "New platform";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("hardware")</span>
+        <div>
+            <p class="kicker">Hardware · New entry</p>
+            <h1>Add a platform</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-narrow">
+    <form method="post">
+        <partial name="_Form" for="Platform" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save platform</button>
+            <a class="btn btn-link" asp-page="Index">Cancel</a>
+        </div>
+    </form>
+</section>

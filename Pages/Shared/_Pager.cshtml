@@ -1,0 +1,53 @@
+@model IPagedList
+@{
+    var first = Model.TotalCount == 0 ? 0 : (Model.PageIndex - 1) * Model.PageSize + 1;
+    var last = first == 0 ? 0 : first + Model.Count - 1;
+    string Link(int page) => Context.Request.WithQuery(("pg", page == 1 ? null : page.ToString()));
+    var start = Math.Max(1, Model.PageIndex - 2);
+    var end = Math.Min(Model.TotalPages, Model.PageIndex + 2);
+}
+<div class="pager-bar">
+    <p class="pager-summary">Showing <strong>@first–@last</strong> of <strong>@Model.TotalCount</strong></p>
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="pager" aria-label="Pagination">
+            @if (Model.PageIndex > 1)
+            {
+                <a href="@Link(Model.PageIndex - 1)" rel="prev" aria-label="Previous page">&lsaquo;</a>
+            }
+            else
+            {
+                <span class="disabled" aria-hidden="true">&lsaquo;</span>
+            }
+            @if (start > 1)
+            {
+                <a href="@Link(1)">1</a>
+                @if (start > 2) { <span class="gap" aria-hidden="true">…</span> }
+            }
+            @for (var p = start; p <= end; p++)
+            {
+                if (p == Model.PageIndex)
+                {
+                    <span class="current" aria-current="page">@p</span>
+                }
+                else
+                {
+                    <a href="@Link(p)">@p</a>
+                }
+            }
+            @if (end < Model.TotalPages)
+            {
+                @if (end < Model.TotalPages - 1) { <span class="gap" aria-hidden="true">…</span> }
+                <a href="@Link(Model.TotalPages)">@Model.TotalPages</a>
+            }
+            @if (Model.PageIndex < Model.TotalPages)
+            {
+                <a href="@Link(Model.PageIndex + 1)" rel="next" aria-label="Next page">&rsaquo;</a>
+            }
+            else
+            {
+                <span class="disabled" aria-hidden="true">&rsaquo;</span>
+            }
+        </nav>
+    }
+</div>

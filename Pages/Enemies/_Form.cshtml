@@ -1,0 +1,21 @@
+@model Enemy
+@{
+    var species = ViewData["Species"] as IEnumerable<string> ?? [];
+}
+<partial name="_FormErrors" />
+<div class="form-grid">
+    <div class="field">
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" required maxlength="50" autocomplete="off" />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Species">Species</label>
+        <input asp-for="Species" required maxlength="50" list="enemy-species" autocomplete="off" />
+        <datalist id="enemy-species">
+            @foreach (var s in species) { <option value="@s"></option> }
+        </datalist>
+        <small class="hint">Pick an existing species or enter a new one</small>
+        <span asp-validation-for="Species" class="field-error"></span>
+    </div>
+</div>

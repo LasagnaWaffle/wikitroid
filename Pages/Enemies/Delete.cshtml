@@ -1,0 +1,28 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Enemies.DeleteModel
+@{
+    ViewData["Title"] = "Delete enemy";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon page-icon-danger">@Icons.Get("trash")</span>
+        <div>
+            <p class="kicker">Bestiary · Delete entry</p>
+            <h1>@Model.Enemy.Name</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-danger panel-narrow">
+    <h2>Confirm deletion</h2>
+    <dl class="detail-list">
+        <dt>Name</dt><dd>@Model.Enemy.Name</dd>
+        <dt>Species</dt><dd>@Model.Enemy.Species</dd>
+    </dl>
+    <form method="post" data-confirm="Permanently delete &quot;@Model.Enemy.Name&quot;? This cannot be undone.">
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">@Icons.Get("trash") Delete enemy</button>
+            <a class="btn btn-link" asp-page="Details" asp-route-id="@Model.Enemy.EnemyId">Cancel</a>
+        </div>
+    </form>
+</section>

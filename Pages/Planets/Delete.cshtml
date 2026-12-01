@@ -1,0 +1,44 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Planets.DeleteModel
+@{
+    ViewData["Title"] = "Delete planet";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon page-icon-danger">@Icons.Get("trash")</span>
+        <div>
+            <p class="kicker">Star Map · Delete planet</p>
+            <h1>@Model.Planet.Name</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-danger panel-narrow">
+    <h2>Confirm deletion</h2>
+    <dl class="detail-list">
+        <dt>Name</dt><dd>@Model.Planet.Name</dd>
+        <dt>Areas</dt><dd>@Model.AreaCount</dd>
+    </dl>
+
+    <form method="post" data-confirm="Permanently delete &quot;@Model.Planet.Name&quot;? This cannot be undone.">
+        @if (Model.AreaCount > 0)
+        {
+            <div class="alert alert-warning">
+                <span class="alert-tag">!</span>
+                <div>
+                    @Model.Planet.Name has @Model.AreaCount area(s). The database will refuse the delete while they exist.
+                    To keep them, <a asp-page="Details" asp-route-id="@Model.Planet.PlanetId">move them to another planet</a> first.
+                </div>
+            </div>
+            <label class="check">
+                <input type="checkbox" name="deleteAreas" value="true" />
+                <span class="check-box" aria-hidden="true"></span>
+                <span class="check-text">Also permanently delete its @Model.AreaCount area(s).</span>
+            </label>
+        }
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">@Icons.Get("trash") Delete planet</button>
+            <a class="btn btn-link" asp-page="Details" asp-route-id="@Model.Planet.PlanetId">Cancel</a>
+        </div>
+    </form>
+</section>

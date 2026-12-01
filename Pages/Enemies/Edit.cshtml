@@ -1,0 +1,25 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Enemies.EditModel
+@{
+    ViewData["Title"] = "Edit enemy";
+    ViewData["Species"] = Model.SpeciesOptions;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("bestiary")</span>
+        <div>
+            <p class="kicker">Bestiary · Edit entry</p>
+            <h1>@Model.OriginalName</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-narrow">
+    <form method="post">
+        <partial name="_Form" for="Enemy" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a class="btn btn-link" asp-page="Details" asp-route-id="@Model.Enemy.EnemyId">Cancel</a>
+        </div>
+    </form>
+</section>

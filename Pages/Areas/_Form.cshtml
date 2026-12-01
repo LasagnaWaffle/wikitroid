@@ -1,0 +1,23 @@
+@model Area
+@{
+    var planets = ViewData["Planets"] as IEnumerable<Planet> ?? [];
+}
+<partial name="_FormErrors" />
+<div class="form-grid">
+    <div class="field">
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" required maxlength="50" autocomplete="off" />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="PlanetId"></label>
+        <select asp-for="PlanetId" required>
+            <option value="">Choose a planet…</option>
+            @foreach (var p in planets)
+            {
+                <option value="@p.PlanetId" selected="@(Model.PlanetId == p.PlanetId)">@p.Name</option>
+            }
+        </select>
+        <span asp-validation-for="PlanetId" class="field-error"></span>
+    </div>
+</div>

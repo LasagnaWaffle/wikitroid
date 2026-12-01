@@ -1,0 +1,32 @@
+@page
+@model Wikitroid.Pages.Areas.CreateModel
+@{
+    ViewData["Title"] = "New area";
+    ViewData["Planets"] = Model.Planets;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("area")</span>
+        <div>
+            <p class="kicker">Star Map · New area</p>
+            <h1>Chart an area</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-narrow">
+    @if (Model.Planets.Count == 0)
+    {
+        <p class="empty">Every area must be on a planet. <a asp-page="/Planets/Create">Chart a planet</a> first.</p>
+    }
+    else
+    {
+        <form method="post">
+            <partial name="_Form" for="Area" />
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save area</button>
+                <a class="btn btn-link" asp-page="Index">Cancel</a>
+            </div>
+        </form>
+    }
+</section>

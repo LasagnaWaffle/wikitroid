@@ -1,0 +1,121 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Planets.DetailsModel
+@{
+    ViewData["Title"] = Model.Planet.Name;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("starmap")</span>
+        <div>
+            <p class="kicker">Star Map · Planet #@Model.Planet.PlanetId</p>
+            <h1>@Model.Planet.Name</h1>
+            <p class="sub">@Model.Areas.Count charted area(s)</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-page="Index">@Icons.Get("back") Star Map</a>
+        <a class="btn btn-ghost" asp-page="/PlanetScanner/Index" asp-route-planet="@Model.Planet.Name">@Icons.Get("scanner") Scan</a>
+        <a class="btn btn-ghost" asp-page="Edit" asp-route-id="@Model.Planet.PlanetId">@Icons.Get("edit") Edit</a>
+        <a class="btn btn-danger" asp-page="Delete" asp-route-id="@Model.Planet.PlanetId">@Icons.Get("trash") Delete</a>
+    </div>
+</div>
+
+<section class="panel" aria-labelledby="areas-heading">
+    <h2 id="areas-heading">@Icons.Get("area") Areas on @Model.Planet.Name</h2>
+    @if (Model.Areas.Count == 0)
+    {
+        <p class="empty">No areas charted on this planet yet. Use quick-add or transfer areas below.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="hud-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Area</th>
+                        <th scope="col">Relocate to another planet</th>
+                        <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Areas)
+                    {
+                        <tr>
+                            <td><a class="row-link" asp-page="/Areas/Details" asp-route-id="@a.AreaId">@a.Name</a></td>
+                            <td>
+                                @if (Model.OtherPlanets.Count > 0)
+                                {
+                                    <form method="post" asp-page-handler="Relocate" asp-route-id="@Model.Planet.PlanetId" class="inline-form">
+                                        <input type="hidden" name="areaId" value="@a.AreaId" />
+                                        <label class="sr-only" for="relocate-@a.AreaId">Move @a.Name to</label>
+                                        <select id="relocate-@a.AreaId" name="targetPlanetId" class="input-sm" required>
+                                            <option value="">Choose planet…</option>
+                                            @foreach (var p in Model.OtherPlanets)
+                                            {
+                                                <option value="@p.PlanetId">@p.Name</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-ghost btn-sm">Move</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="muted">No other planets</span>
+                                }
+                            </td>
+                            <td class="actions-col">
+                                <a class="btn btn-ghost btn-sm" asp-page="/Areas/Edit" asp-route-id="@a.AreaId" aria-label="Edit @a.Name">Edit</a>
+                                <a class="btn btn-danger btn-sm" asp-page="/Areas/Delete" asp-route-id="@a.AreaId" aria-label="Delete @a.Name">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<div class="grid-2">
+    <section class="panel" aria-labelledby="quickadd-heading">
+        <h2 id="quickadd-heading">@Icons.Get("plus") Quick-add area</h2>
+        <form method="post" asp-page-handler="QuickAdd" asp-route-id="@Model.Planet.PlanetId" class="toolbar">
+            <label class="field field-grow">
+                <span>New area name</span>
+                <input type="text" name="newAreaName" required maxlength="50" autocomplete="off" placeholder="e.g. Lower Norfair" />
+            </label>
+            <div class="toolbar-actions">
+                <button type="submit" class="btn btn-primary">Add area</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel" aria-labelledby="transfer-heading">
+        <h2 id="transfer-heading">@Icons.Get("link") Transfer areas here</h2>
+        @if (Model.OtherAreas.Count == 0)
+        {
+            <p class="empty">Every area in the archive is already on this planet.</p>
+        }
+        else
+        {
+            <p class="muted">Each area belongs to exactly one planet. Ticking an area moves it from its current planet to @Model.Planet.Name.</p>
+            <form method="post" asp-page-handler="Transfer" asp-route-id="@Model.Planet.PlanetId">
+                <fieldset class="check-grid check-grid-scroll">
+                    <legend class="sr-only">Areas on other planets</legend>
+                    @foreach (var a in Model.OtherAreas)
+                    {
+                        <label class="check">
+                            <input type="checkbox" name="transferAreas" value="@a.AreaId" />
+                            <span class="check-box" aria-hidden="true"></span>
+                            <span class="check-text">@a.Name <small>@a.Planet!.Name</small></span>
+                        </label>
+                    }
+                </fieldset>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-sm"
+                            data-confirm="Move the ticked areas to @Model.Planet.Name? They will be removed from their current planets."
+                            data-confirm-label="Transfer">Transfer selected</button>
+                </div>
+            </form>
+        }
+    </section>
+</div>

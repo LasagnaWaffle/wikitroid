@@ -1,0 +1,55 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Bosses.DetailsModel
+@{
+    ViewData["Title"] = Model.Boss.Name;
+    var maxHealth = Model.Appearances.Count == 0 ? 1 : Model.Appearances.Max(a => a.Health);
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon page-icon-danger">@Icons.Get("threats")</span>
+        <div>
+            <p class="kicker">Threats · Entry #@Model.Boss.BossId</p>
+            <h1>@Model.Boss.Name</h1>
+            <p class="sub">Encountered in @Model.Appearances.Count game(s)</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-page="Index">@Icons.Get("back") Threats</a>
+        <a class="btn btn-ghost" asp-page="Edit" asp-route-id="@Model.Boss.BossId">@Icons.Get("edit") Edit</a>
+        <a class="btn btn-danger" asp-page="Delete" asp-route-id="@Model.Boss.BossId">@Icons.Get("trash") Delete</a>
+    </div>
+</div>
+
+<section class="panel" aria-labelledby="games-heading">
+    <h2 id="games-heading">@Icons.Get("logbook") Encounters</h2>
+    @if (Model.Appearances.Count == 0)
+    {
+        <p class="empty">This boss is not linked to any games. Add it from a game's details page.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="hud-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Game</th>
+                        <th scope="col">Released</th>
+                        <th scope="col" class="bar-col">Relative health</th>
+                        <th scope="col" class="num">Health</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Appearances)
+                    {
+                        <tr>
+                            <td><a class="row-link" asp-page="/Games/Details" asp-route-id="@a.GameId">@a.GameName</a></td>
+                            <td>@a.ReleaseYear</td>
+                            <td class="bar-col"><span class="bar"><span style="width:@(Math.Max(2, a.Health * 100 / maxHealth))%"></span></span></td>
+                            <td class="num">@a.Health.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

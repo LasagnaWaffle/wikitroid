@@ -1,0 +1,44 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Games.DeleteModel
+@{
+    ViewData["Title"] = "Delete game";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon page-icon-danger">@Icons.Get("trash")</span>
+        <div>
+            <p class="kicker">Logbook · Delete entry</p>
+            <h1>@Model.Game.Name</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-danger panel-narrow">
+    <h2>Confirm deletion</h2>
+    <dl class="detail-list">
+        <dt>Name</dt><dd>@Model.Game.Name</dd>
+        <dt>Release year</dt><dd>@Model.Game.ReleaseYear</dd>
+    </dl>
+
+    <form method="post" data-confirm="Permanently delete &quot;@Model.Game.Name&quot;? This cannot be undone.">
+        @if (Model.TotalLinks > 0)
+        {
+            <div class="alert alert-warning">
+                <span class="alert-tag">!</span>
+                <div>
+                    This game is linked to @Model.PlatformLinks platform(s), @Model.CharacterLinks character(s),
+                    and @Model.BossLinks boss encounter(s). The database will refuse the delete while those links exist.
+                </div>
+            </div>
+            <label class="check">
+                <input type="checkbox" name="removeLinks" value="true" checked />
+                <span class="check-box" aria-hidden="true"></span>
+                <span class="check-text">Also remove its @Model.TotalLinks relationship links. The platforms, characters, and bosses themselves are kept.</span>
+            </label>
+        }
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">@Icons.Get("trash") Delete game</button>
+            <a class="btn btn-link" asp-page="Details" asp-route-id="@Model.Game.GameId">Cancel</a>
+        </div>
+    </form>
+</section>

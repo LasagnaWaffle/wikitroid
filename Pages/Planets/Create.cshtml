@@ -1,0 +1,24 @@
+@page
+@model Wikitroid.Pages.Planets.CreateModel
+@{
+    ViewData["Title"] = "New planet";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("starmap")</span>
+        <div>
+            <p class="kicker">Star Map · New planet</p>
+            <h1>Chart a planet</h1>
+        </div>
+    </div>
+</div>
+
+<section class="panel panel-narrow">
+    <form method="post">
+        <partial name="_Form" for="Planet" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save planet</button>
+            <a class="btn btn-link" asp-page="Index">Cancel</a>
+        </div>
+    </form>
+</section>

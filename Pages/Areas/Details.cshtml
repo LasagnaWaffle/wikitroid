@@ -1,0 +1,47 @@
+@page "{id:int}"
+@model Wikitroid.Pages.Areas.DetailsModel
+@{
+    ViewData["Title"] = Model.Area.Name;
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("area")</span>
+        <div>
+            <p class="kicker">Star Map · Area #@Model.Area.AreaId</p>
+            <h1>@Model.Area.Name</h1>
+            <p class="sub">Located on @Model.Area.Planet!.Name</p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-page="Index">@Icons.Get("back") Areas</a>
+        <a class="btn btn-ghost" asp-page="Edit" asp-route-id="@Model.Area.AreaId">@Icons.Get("edit") Edit</a>
+        <a class="btn btn-danger" asp-page="Delete" asp-route-id="@Model.Area.AreaId">@Icons.Get("trash") Delete</a>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="panel" aria-labelledby="planet-heading">
+        <h2 id="planet-heading">@Icons.Get("starmap") Planet</h2>
+        <dl class="detail-list">
+            <dt>Area</dt><dd>@Model.Area.Name</dd>
+            <dt>Planet</dt><dd><a asp-page="/Planets/Details" asp-route-id="@Model.Area.PlanetId">@Model.Area.Planet.Name</a></dd>
+        </dl>
+        <p class="muted">Each area belongs to a single planet. Change it from the edit page or the planet's details page.</p>
+    </section>
+    <section class="panel" aria-labelledby="neighbours-heading">
+        <h2 id="neighbours-heading">@Icons.Get("area") Other areas on @Model.Area.Planet.Name</h2>
+        @if (Model.Neighbours.Count == 0)
+        {
+            <p class="empty">No other areas charted on this planet.</p>
+        }
+        else
+        {
+            <ul class="link-list">
+                @foreach (var a in Model.Neighbours)
+                {
+                    <li><a asp-page="Details" asp-route-id="@a.AreaId">@a.Name</a></li>
+                }
+            </ul>
+        }
+    </section>
+</div>

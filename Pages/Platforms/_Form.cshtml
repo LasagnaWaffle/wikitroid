@@ -1,0 +1,15 @@
+@model Platform
+<partial name="_FormErrors" />
+<div class="form-grid">
+    <div class="field">
+        <label asp-for="Name">Name</label>
+        <input asp-for="Name" required maxlength="50" autocomplete="off" />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="ReleaseYear"></label>
+        <input asp-for="ReleaseYear" type="number" required min="1970" step="1" />
+        <small class="hint">1970 or later</small>
+        <span asp-validation-for="ReleaseYear" class="field-error"></span>
+    </div>
+</div>

@@ -1,0 +1,69 @@
+@page
+@model Wikitroid.Pages.Planets.IndexModel
+@{
+    ViewData["Title"] = "Star Map";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("starmap")</span>
+        <div>
+            <p class="kicker">Star Map</p>
+            <h1>Planets</h1>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" asp-page="Create">@Icons.Get("plus") New planet</a>
+    </div>
+</div>
+<partial name="_StarMapTabs" model="@("planets")" />
+
+<section class="panel">
+    <form method="get" class="toolbar" role="search">
+        <label class="field field-grow">
+            <span>Search by name</span>
+            <input type="search" name="q" value="@Model.Search" placeholder="e.g. Zebes" maxlength="50" />
+        </label>
+        <input type="hidden" name="sort" value="@Model.Sort" />
+        <div class="toolbar-actions">
+            <button type="submit" class="btn btn-ghost">@Icons.Get("search") Search</button>
+            @if (Model.IsFiltered)
+            {
+                <a class="btn btn-link" asp-page="Index">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Planets.Count == 0)
+    {
+        <p class="empty">No planets match that search.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="hud-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Html.SortLink("Name", "name")</th>
+                        <th scope="col" class="num">@Html.SortLink("Areas", "areas")</th>
+                        <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Planets)
+                    {
+                        <tr>
+                            <td><a class="row-link" asp-page="Details" asp-route-id="@p.PlanetId">@p.Name</a></td>
+                            <td class="num">@p.Areas</td>
+                            <td class="actions-col">
+                                <a class="btn btn-ghost btn-sm" asp-page="/PlanetScanner/Index" asp-route-planet="@p.Name" aria-label="Scan @p.Name">Scan</a>
+                                <a class="btn btn-ghost btn-sm" asp-page="Edit" asp-route-id="@p.PlanetId" aria-label="Edit @p.Name">Edit</a>
+                                <a class="btn btn-danger btn-sm" asp-page="Delete" asp-route-id="@p.PlanetId" aria-label="Delete @p.Name">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Planets" />
+    }
+</section>

@@ -1,0 +1,77 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Status";
+    var tiles = new (string Page, string Icon, string Section, string Label, int Count)[]
+    {
+        ("/Games/Index", "logbook", "Logbook", "Games", Model.Counts.Games),
+        ("/Abilities/Index", "arsenal", "Arsenal", "Abilities", Model.Counts.Abilities),
+        ("/Planets/Index", "starmap", "Star Map", "Planets", Model.Counts.Planets),
+        ("/Areas/Index", "area", "Star Map", "Areas", Model.Counts.Areas),
+        ("/Enemies/Index", "bestiary", "Bestiary", "Enemies", Model.Counts.Enemies),
+        ("/Bosses/Index", "threats", "Threats", "Bosses", Model.Counts.Bosses),
+        ("/Characters/Index", "personnel", "Personnel", "Characters", Model.Counts.Characters),
+        ("/Platforms/Index", "hardware", "Hardware", "Platforms", Model.Counts.Platforms),
+    };
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("home")</span>
+        <div>
+            <p class="kicker">Archive status</p>
+            <h1>Mission dashboard</h1>
+            <p class="sub">@Model.Counts.Total records on file across @tiles.Length sections · @Model.BossEncounters boss encounters logged</p>
+        </div>
+    </div>
+</div>
+
+<section aria-labelledby="sections-heading">
+    <h2 id="sections-heading" class="section-heading">Sections</h2>
+    <div class="tile-grid">
+        @foreach (var t in tiles)
+        {
+            <a class="tile panel" asp-page="@t.Page">
+                <span class="tile-icon">@Icons.Get(t.Icon)</span>
+                <span class="tile-section">@t.Section</span>
+                <span class="tile-count">@t.Count</span>
+                <span class="tile-label">@t.Label</span>
+            </a>
+        }
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="panel" aria-labelledby="recent-heading">
+        <h2 id="recent-heading">Latest logbook entries</h2>
+        @if (Model.RecentGames.Count == 0)
+        {
+            <p class="empty">No games logged yet.</p>
+        }
+        else
+        {
+            <ol class="timeline">
+                @foreach (var g in Model.RecentGames)
+                {
+                    <li>
+                        <span class="timeline-year">@g.ReleaseYear</span>
+                        <a asp-page="/Games/Details" asp-route-id="@g.GameId">@g.Name</a>
+                    </li>
+                }
+            </ol>
+        }
+        <div class="form-actions">
+            <a class="btn btn-ghost btn-sm" asp-page="/Games/Index" asp-route-sort="year_desc">Full logbook</a>
+        </div>
+    </section>
+
+    <section class="panel" aria-labelledby="quick-heading">
+        <h2 id="quick-heading">Quick access</h2>
+        <ul class="quick-links">
+            <li><a asp-page="/BossDatabase/Index">@Icons.Get("bossdb") Boss database <small>Every boss encounter, ranked by health</small></a></li>
+            <li><a asp-page="/PlanetScanner/Index">@Icons.Get("scanner") Planet scanner <small>Scan a planet for its known areas</small></a></li>
+            <li><a asp-page="/Games/Create">@Icons.Get("plus") New logbook entry <small>Add a game</small></a></li>
+            <li><a asp-page="/Bosses/Create">@Icons.Get("plus") New threat <small>Add a boss</small></a></li>
+            <li><a asp-page="/Areas/Create">@Icons.Get("plus") New area <small>Chart a new region</small></a></li>
+        </ul>
+    </section>
+</div>

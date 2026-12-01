@@ -1,0 +1,105 @@
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string Active(params string[] prefixes) =>
+        prefixes.Any(p => currentPage.StartsWith(p, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+    var navItems = new (string Page, string Icon, string Label, string Sub, string[] Match)[]
+    {
+        ("/Index", "home", "Status", "Dashboard", new[] { "/Index" }),
+        ("/Games/Index", "logbook", "Logbook", "Games", new[] { "/Games/" }),
+        ("/Abilities/Index", "arsenal", "Arsenal", "Abilities", new[] { "/Abilities/" }),
+        ("/Planets/Index", "starmap", "Star Map", "Planets & Areas", new[] { "/Planets/", "/Areas/" }),
+        ("/Enemies/Index", "bestiary", "Bestiary", "Enemies", new[] { "/Enemies/" }),
+        ("/Bosses/Index", "threats", "Threats", "Bosses", new[] { "/Bosses/" }),
+        ("/Characters/Index", "personnel", "Personnel", "Characters", new[] { "/Characters/" }),
+        ("/Platforms/Index", "hardware", "Hardware", "Platforms", new[] { "/Platforms/" }),
+        ("/BossDatabase/Index", "bossdb", "Boss DB", "Threat analysis", new[] { "/BossDatabase/" }),
+        ("/PlanetScanner/Index", "scanner", "Scanner", "Planet scan", new[] { "/PlanetScanner/" }),
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>@ViewData["Title"] · Wikitroid</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="starfield" aria-hidden="true">
+        <div class="stars stars-far"></div>
+        <div class="stars stars-mid"></div>
+        <div class="stars stars-near"></div>
+    </div>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="scan-sweep" aria-hidden="true"></div>
+
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="hud-top">
+        <div class="hud-top-inner">
+            <a class="brand" asp-page="/Index">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span class="brand-text">Wikitroid<small>Archive terminal</small></span>
+            </a>
+            <vc:energy></vc:energy>
+            <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="main-nav">
+                <span class="nav-toggle-bars" aria-hidden="true"></span>Menu
+            </button>
+        </div>
+        <nav id="main-nav" class="hud-nav" aria-label="Main">
+            <ul>
+                @foreach (var item in navItems)
+                {
+                    var active = item.Page == "/Index" ? (currentPage == "/Index" ? "active" : "") : Active(item.Match);
+                    <li>
+                        <a asp-page="@item.Page" class="@active" aria-current="@(active == "active" ? "page" : null)" title="@item.Label: @item.Sub">
+                            @Icons.Get(item.Icon)
+                            <span class="nav-label">@item.Label<small>@item.Sub</small></span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main" class="container">
+        @if (TempData[HudPageModel.SuccessKey] is string success)
+        {
+            <div class="alert alert-success" role="status">
+                <span class="alert-tag">OK</span><div>@success</div>
+            </div>
+        }
+        @if (TempData[HudPageModel.ErrorKey] is string error)
+        {
+            <div class="alert alert-error" role="alert">
+                <span class="alert-tag">ERR</span><div>@error</div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="hud-footer">
+        <p>Wikitroid archive terminal · Fan-made reference tool, not affiliated with or endorsed by Nintendo.</p>
+    </footer>
+
+    <dialog id="confirm-dialog" class="hud-dialog" aria-labelledby="confirm-title">
+        <form method="dialog">
+            <p class="kicker">Confirmation required</p>
+            <h2 id="confirm-title">Are you sure?</h2>
+            <p id="confirm-message"></p>
+            <div class="form-actions">
+                <button value="cancel" class="btn btn-ghost" autofocus>Cancel</button>
+                <button value="confirm" class="btn btn-danger" id="confirm-ok">Confirm</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

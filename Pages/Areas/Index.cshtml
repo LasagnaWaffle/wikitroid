@@ -1,0 +1,78 @@
+@page
+@model Wikitroid.Pages.Areas.IndexModel
+@{
+    ViewData["Title"] = "Areas";
+}
+<div class="page-head">
+    <div class="page-title">
+        <span class="page-icon">@Icons.Get("area")</span>
+        <div>
+            <p class="kicker">Star Map</p>
+            <h1>Areas</h1>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" asp-page="Create" asp-route-planet="@Model.PlanetId">@Icons.Get("plus") New area</a>
+    </div>
+</div>
+<partial name="_StarMapTabs" model="@("areas")" />
+
+<section class="panel">
+    <form method="get" class="toolbar" role="search">
+        <label class="field field-grow">
+            <span>Search by name</span>
+            <input type="search" name="q" value="@Model.Search" placeholder="e.g. Norfair" maxlength="50" />
+        </label>
+        <label class="field">
+            <span>Planet</span>
+            <select name="planet" data-autosubmit>
+                <option value="">All planets</option>
+                @foreach (var p in Model.Planets)
+                {
+                    <option value="@p.PlanetId" selected="@(Model.PlanetId == p.PlanetId)">@p.Name</option>
+                }
+            </select>
+        </label>
+        <input type="hidden" name="sort" value="@Model.Sort" />
+        <div class="toolbar-actions">
+            <button type="submit" class="btn btn-ghost">@Icons.Get("search") Search</button>
+            @if (Model.IsFiltered)
+            {
+                <a class="btn btn-link" asp-page="Index">Clear</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Areas.Count == 0)
+    {
+        <p class="empty">No areas match those filters.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="hud-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@Html.SortLink("Name", "name")</th>
+                        <th scope="col">@Html.SortLink("Planet", "planet")</th>
+                        <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Areas)
+                    {
+                        <tr>
+                            <td><a class="row-link" asp-page="Details" asp-route-id="@a.AreaId">@a.Name</a></td>
+                            <td><a class="chip" asp-page="/Planets/Details" asp-route-id="@a.PlanetId">@a.PlanetName</a></td>
+                            <td class="actions-col">
+                                <a class="btn btn-ghost btn-sm" asp-page="Edit" asp-route-id="@a.AreaId" aria-label="Edit @a.Name">Edit</a>
+                                <a class="btn btn-danger btn-sm" asp-page="Delete" asp-route-id="@a.AreaId" aria-label="Delete @a.Name">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model.Areas" />
+    }
+</section>
