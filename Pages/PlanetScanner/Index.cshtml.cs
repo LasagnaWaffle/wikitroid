@@ -43,16 +43,16 @@ public class IndexModel(WikitroidContext db, ILogger<IndexModel> logger) : PageM
         }
         catch (MySqlException ex) when (ex.Number is ProcedureDoesNotExist or TableDoesNotExist)
         {
-            // A procedure written for a different schema (for example one that joins a PlanetArea
-            // table that does not exist) fails with 1146; treat it the same as a missing procedure.
+            // A procedure written for a different schema (one that references a table that no
+            // longer exists) fails with 1146; treat it the same as a missing procedure.
             logger.LogWarning(ex, "GetAreasByPlanet could not run; using an equivalent LINQ query.");
             FallbackReason = ex.Number == ProcedureDoesNotExist
                 ? "The GetAreasByPlanet stored procedure does not exist in the database."
                 : $"The GetAreasByPlanet stored procedure failed: {ex.Message}.";
             var planetId = ScannedPlanet.PlanetId;
             Results = await db.Areas.AsNoTracking()
-                .Where(a => a.PlanetId == planetId)
-                .OrderBy(a => a.Name)
+                .Where(a => a.PlanetAreas.Any(pa => pa.PlanetId == planetId))
+                .OrderBy(a => a.AreaId)
                 .Select(a => new AreaScanResult { AreaId = a.AreaId, Name = a.Name })
                 .ToListAsync();
         }

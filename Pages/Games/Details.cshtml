@@ -4,6 +4,7 @@
     ViewData["Title"] = Model.Game.Name;
     var selectedPlatforms = Model.PlatformOptions.Where(p => p.Selected).ToList();
     var selectedCharacters = Model.CharacterOptions.Where(c => c.Selected).ToList();
+    var selectedAbilities = Model.AbilityOptions.Where(a => a.Selected).ToList();
     var maxHealth = Model.Bosses.Count == 0 ? 1 : Model.Bosses.Max(b => b.Health);
 }
 <div class="page-head">

@@ -54,7 +54,7 @@
                 <thead>
                     <tr>
                         <th scope="col">@Html.SortLink("Name", "name")</th>
-                        <th scope="col">@Html.SortLink("Planet", "planet")</th>
+                        <th scope="col">@Html.SortLink("Planets", "planet")</th>
                         <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
@@ -63,7 +63,16 @@
                     {
                         <tr>
                             <td><a class="row-link" asp-page="Details" asp-route-id="@a.AreaId">@a.Name</a></td>
-                            <td><a class="chip" asp-page="/Planets/Details" asp-route-id="@a.PlanetId">@a.PlanetName</a></td>
+                            <td>
+                                @if (a.Planets.Count == 0)
+                                {
+                                    <span class="muted">No planet</span>
+                                }
+                                @foreach (var p in a.Planets)
+                                {
+                                    <a class="chip" asp-page="/Planets/Details" asp-route-id="@p.PlanetId">@p.Name</a>
+                                }
+                            </td>
                             <td class="actions-col">
                                 <a class="btn btn-ghost btn-sm" asp-page="Edit" asp-route-id="@a.AreaId" aria-label="Edit @a.Name">Edit</a>
                                 <a class="btn btn-danger btn-sm" asp-page="Delete" asp-route-id="@a.AreaId" aria-label="Delete @a.Name">Delete</a>

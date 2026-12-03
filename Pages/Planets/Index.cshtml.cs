@@ -29,13 +29,13 @@ public class IndexModel(WikitroidContext db) : PageModel
         query = Sort switch
         {
             "name_desc" => query.OrderByDescending(p => p.Name),
-            "areas" => query.OrderBy(p => p.Areas.Count).ThenBy(p => p.Name),
-            "areas_desc" => query.OrderByDescending(p => p.Areas.Count).ThenBy(p => p.Name),
+            "areas" => query.OrderBy(p => p.PlanetAreas.Count).ThenBy(p => p.Name),
+            "areas_desc" => query.OrderByDescending(p => p.PlanetAreas.Count).ThenBy(p => p.Name),
             _ => query.OrderBy(p => p.Name),
         };
 
         Planets = await PaginatedList<PlanetRow>.CreateAsync(
-            query.Select(p => new PlanetRow(p.PlanetId, p.Name, p.Areas.Count)),
+            query.Select(p => new PlanetRow(p.PlanetId, p.Name, p.PlanetAreas.Count)),
             PageNumber);
     }
 }

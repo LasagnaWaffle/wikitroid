@@ -10,36 +10,37 @@ public class CreateModel(WikitroidContext db) : HudPageModel
 {
     public Area Area { get; set; } = new();
     public List<Planet> Planets { get; private set; } = [];
+    public HashSet<int> SelectedPlanets { get; private set; } = [];
 
     public async Task OnGetAsync(int? planet)
     {
         Planets = await db.Planets.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
-        if (planet is int planetId) Area.PlanetId = planetId;
+        if (planet is int planetId) SelectedPlanets.Add(planetId);
     }
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(int[]? selectedPlanets)
     {
         Planets = await db.Planets.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
+        SelectedPlanets = (selectedPlanets ?? []).Where(id => Planets.Any(p => p.PlanetId == id)).ToHashSet();
+
         var area = new Area();
         Area = area;
-        if (!await TryUpdateModelAsync(area, nameof(Area), a => a.Name, a => a.PlanetId))
+        if (!await TryUpdateModelAsync(area, nameof(Area), a => a.Name))
         {
             return Page();
         }
 
         area.Name = area.Name.Trim();
-        var planet = Planets.FirstOrDefault(p => p.PlanetId == area.PlanetId);
-        if (planet is null)
+        if (await db.Areas.AnyAsync(a => a.Name == area.Name))
         {
-            ModelState.AddModelError("Area.PlanetId", "That planet no longer exists. Choose another.");
-            return Page();
-        }
-        if (await db.Areas.AnyAsync(a => a.PlanetId == area.PlanetId && a.Name == area.Name))
-        {
-            ModelState.AddModelError("Area.Name", $"{planet.Name} already has an area named \"{area.Name}\".");
+            ModelState.AddModelError("Area.Name", $"An area named \"{area.Name}\" is already charted. Link it to more planets from its edit page instead.");
             return Page();
         }
 
+        foreach (var planetId in SelectedPlanets)
+        {
+            area.PlanetAreas.Add(new PlanetArea { PlanetId = planetId });
+        }
         db.Areas.Add(area);
         try
         {
@@ -51,7 +52,7 @@ public class CreateModel(WikitroidContext db) : HudPageModel
             return Page();
         }
 
-        Flash($"Area \"{area.Name}\" was charted on {planet.Name}.");
+        Flash($"Area \"{area.Name}\" was charted on {SelectedPlanets.Count} planet(s).");
         return RedirectToPage("Details", new { id = area.AreaId });
     }
 }

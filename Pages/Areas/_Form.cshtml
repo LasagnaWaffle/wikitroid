@@ -1,23 +1,34 @@
 @model Area
 @{
     var planets = ViewData["Planets"] as IEnumerable<Planet> ?? [];
+    var selected = ViewData["SelectedPlanets"] as ISet<int> ?? new HashSet<int>();
 }
 <partial name="_FormErrors" />
 <div class="form-grid">
     <div class="field">
         <label asp-for="Name">Name</label>
-        <input asp-for="Name" required maxlength="50" autocomplete="off" />
+        <input asp-for="Name" required maxlength="100" autocomplete="off" />
         <span asp-validation-for="Name" class="field-error"></span>
     </div>
-    <div class="field">
-        <label asp-for="PlanetId"></label>
-        <select asp-for="PlanetId" required>
-            <option value="">Choose a planet…</option>
+</div>
+<fieldset class="field-group">
+    <legend>Planets</legend>
+    @if (!planets.Any())
+    {
+        <p class="muted">No planets on the star map yet. You can link this area later.</p>
+    }
+    else
+    {
+        <div class="check-grid">
             @foreach (var p in planets)
             {
-                <option value="@p.PlanetId" selected="@(Model.PlanetId == p.PlanetId)">@p.Name</option>
+                <label class="check">
+                    <input type="checkbox" name="selectedPlanets" value="@p.PlanetId" checked="@selected.Contains(p.PlanetId)" />
+                    <span class="check-box" aria-hidden="true"></span>
+                    <span class="check-text">@p.Name</span>
+                </label>
             }
-        </select>
-        <span asp-validation-for="PlanetId" class="field-error"></span>
-    </div>
-</div>
+        </div>
+        <small class="hint">An area can be on any number of planets, including none.</small>
+    }
+</fieldset>

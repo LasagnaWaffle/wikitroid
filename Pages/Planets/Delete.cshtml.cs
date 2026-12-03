@@ -9,30 +9,35 @@ namespace Wikitroid.Pages.Planets;
 public class DeleteModel(WikitroidContext db) : HudPageModel
 {
     public Planet Planet { get; private set; } = default!;
-    public int AreaCount { get; private set; }
+    public int AreaLinks { get; private set; }
+
+    /// <summary>Areas linked only to this planet; they would be left with no planet.</summary>
+    public int ExclusiveAreas { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
         var planet = await db.Planets.AsNoTracking().FirstOrDefaultAsync(p => p.PlanetId == id);
         if (planet is null) return MissingRecord("Planet");
         Planet = planet;
-        AreaCount = await db.Areas.CountAsync(a => a.PlanetId == id);
+        AreaLinks = await db.PlanetAreas.CountAsync(pa => pa.PlanetId == id);
+        ExclusiveAreas = await ExclusiveAreasQuery(id).CountAsync();
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(int id, bool deleteAreas)
+    public async Task<IActionResult> OnPostAsync(int id, bool deleteExclusiveAreas)
     {
         var planet = await db.Planets.FindAsync(id);
         if (planet is null) return MissingRecord("Planet");
 
         var deletedAreas = 0;
-        if (deleteAreas)
+        if (deleteExclusiveAreas)
         {
-            var areas = await db.Areas.Where(a => a.PlanetId == id).ToListAsync();
+            var areas = await ExclusiveAreasQuery(id).ToListAsync();
             db.Areas.RemoveRange(areas);
             deletedAreas = areas.Count;
         }
 
+        // The database cascades the delete to this planet's PlanetArea links.
         db.Planets.Remove(planet);
         try
         {
@@ -40,15 +45,17 @@ public class DeleteModel(WikitroidContext db) : HudPageModel
         }
         catch (DbUpdateException ex)
         {
-            FlashError(DbErrors.IsForeignKeyViolation(ex)
-                ? $"\"{planet.Name}\" was not deleted because it still has areas. Tick the option to delete them too, or move them to another planet first."
-                : $"\"{planet.Name}\" was not deleted. {DbErrors.Describe(ex)}");
+            FlashError($"\"{planet.Name}\" was not deleted. {DbErrors.Describe(ex)}");
             return RedirectToPage(new { id });
         }
 
         Flash(deletedAreas > 0
-            ? $"Planet \"{planet.Name}\" and its {deletedAreas} areas were deleted."
+            ? $"Planet \"{planet.Name}\" was deleted, along with {deletedAreas} area(s) that were only on it."
             : $"Planet \"{planet.Name}\" was deleted.");
         return RedirectToPage("Index");
     }
+
+    private IQueryable<Area> ExclusiveAreasQuery(int planetId) =>
+        db.Areas.Where(a => a.PlanetAreas.Any(pa => pa.PlanetId == planetId)
+                         && a.PlanetAreas.All(pa => pa.PlanetId == planetId));
 }

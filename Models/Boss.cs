@@ -12,7 +12,7 @@ public class Boss
     public int BossId { get; set; }
 
     [Required(ErrorMessage = "A boss name is required.")]
-    [StringLength(50, ErrorMessage = "Boss names can be at most 50 characters.")]
+    [StringLength(100, ErrorMessage = "Boss names can be at most 100 characters.")]
     [Column("name")]
     public string Name { get; set; } = string.Empty;
 

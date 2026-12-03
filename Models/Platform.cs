@@ -12,7 +12,7 @@ public class Platform
     public int PlatformId { get; set; }
 
     [Required(ErrorMessage = "A platform name is required.")]
-    [StringLength(50, ErrorMessage = "Platform names can be at most 50 characters.")]
+    [StringLength(100, ErrorMessage = "Platform names can be at most 100 characters.")]
     [Column("name")]
     public string Name { get; set; } = string.Empty;
 

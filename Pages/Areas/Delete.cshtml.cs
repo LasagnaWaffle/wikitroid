@@ -9,12 +9,18 @@ namespace Wikitroid.Pages.Areas;
 public class DeleteModel(WikitroidContext db) : HudPageModel
 {
     public Area Area { get; private set; } = default!;
+    public List<string> PlanetNames { get; private set; } = [];
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var area = await db.Areas.AsNoTracking().Include(a => a.Planet).FirstOrDefaultAsync(a => a.AreaId == id);
+        var area = await db.Areas.AsNoTracking().FirstOrDefaultAsync(a => a.AreaId == id);
         if (area is null) return MissingRecord("Area");
         Area = area;
+        PlanetNames = await db.PlanetAreas.AsNoTracking()
+            .Where(pa => pa.AreaId == id)
+            .Select(pa => pa.Planet!.Name)
+            .OrderBy(n => n)
+            .ToListAsync();
         return Page();
     }
 
@@ -22,8 +28,8 @@ public class DeleteModel(WikitroidContext db) : HudPageModel
     {
         var area = await db.Areas.FindAsync(id);
         if (area is null) return MissingRecord("Area");
-        var planetId = area.PlanetId;
 
+        // The database cascades the delete to this area's PlanetArea links.
         db.Areas.Remove(area);
         try
         {
@@ -36,6 +42,6 @@ public class DeleteModel(WikitroidContext db) : HudPageModel
         }
 
         Flash($"Area \"{area.Name}\" was deleted.");
-        return RedirectToPage("/Planets/Details", new { id = planetId });
+        return RedirectToPage("Index");
     }
 }

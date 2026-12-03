@@ -29,4 +29,7 @@ public class Game
 
     [ValidateNever]
     public ICollection<GameCharacter> GameCharacters { get; set; } = new List<GameCharacter>();
+
+    [ValidateNever]
+    public ICollection<GameAbility> GameAbilities { get; set; } = new List<GameAbility>();
 }

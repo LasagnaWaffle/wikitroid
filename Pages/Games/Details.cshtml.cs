@@ -11,6 +11,7 @@ public class DetailsModel(WikitroidContext db) : HudPageModel
     public Game Game { get; private set; } = default!;
     public List<CheckOption> PlatformOptions { get; private set; } = [];
     public List<CheckOption> CharacterOptions { get; private set; } = [];
+    public List<CheckOption> AbilityOptions { get; private set; } = [];
     public List<BossEncounter> Bosses { get; private set; } = [];
     public List<Boss> AvailableBosses { get; private set; } = [];
 
@@ -28,6 +29,7 @@ public class DetailsModel(WikitroidContext db) : HudPageModel
         var game = await db.Games.AsNoTracking()
             .Include(g => g.GamePlatforms)
             .Include(g => g.GameCharacters)
+            .Include(g => g.GameAbilities)
             .Include(g => g.GameBosses).ThenInclude(gb => gb.Boss)
             .AsSplitQuery()
             .FirstOrDefaultAsync(g => g.GameId == id);
@@ -43,6 +45,11 @@ public class DetailsModel(WikitroidContext db) : HudPageModel
         var characterIds = game.GameCharacters.Select(x => x.CharacterId).ToHashSet();
         CharacterOptions = (await db.Characters.AsNoTracking().OrderBy(c => c.Name).ToListAsync())
             .Select(c => new CheckOption(c.CharacterId, c.Name, c.Species, characterIds.Contains(c.CharacterId)))
+            .ToList();
+
+        var abilityIds = game.GameAbilities.Select(x => x.AbilityId).ToHashSet();
+        AbilityOptions = (await db.Abilities.AsNoTracking().OrderBy(a => a.Type).ThenBy(a => a.Name).ToListAsync())
+            .Select(a => new CheckOption(a.AbilityId, a.Name, a.Type, abilityIds.Contains(a.AbilityId)))
             .ToList();
 
         Bosses = game.GameBosses
@@ -91,6 +98,23 @@ public class DetailsModel(WikitroidContext db) : HudPageModel
         db.GameCharacters.AddRange(added.Select(cid => new GameCharacter { GameId = id, CharacterId = cid }));
 
         return await SaveAsync(id, $"Characters for \"{game.Name}\" saved ({Changes(added.Count, removed.Count)}).");
+    }
+
+    public async Task<IActionResult> OnPostAbilitiesAsync(int id, int[]? selectedAbilities)
+    {
+        var game = await db.Games.Include(g => g.GameAbilities).FirstOrDefaultAsync(g => g.GameId == id);
+        if (game is null) return MissingRecord("Game");
+
+        var wanted = (selectedAbilities ?? []).Distinct().ToList();
+        var validIds = await db.Abilities.Where(a => wanted.Contains(a.AbilityId)).Select(a => a.AbilityId).ToListAsync();
+        var current = game.GameAbilities.Select(ga => ga.AbilityId).ToHashSet();
+
+        var removed = game.GameAbilities.Where(ga => !validIds.Contains(ga.AbilityId)).ToList();
+        var added = validIds.Where(aid => !current.Contains(aid)).ToList();
+        db.GameAbilities.RemoveRange(removed);
+        db.GameAbilities.AddRange(added.Select(aid => new GameAbility { GameId = id, AbilityId = aid }));
+
+        return await SaveAsync(id, $"Abilities for \"{game.Name}\" saved ({Changes(added.Count, removed.Count)}).");
     }
 
     public async Task<IActionResult> OnPostBossHealthAsync(int id, List<BossHealthInput>? bossHealth)

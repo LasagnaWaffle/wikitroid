@@ -33,6 +33,32 @@ public class GameBoss
     public Boss? Boss { get; set; }
 }
 
+[Table("GameAbility")]
+public class GameAbility
+{
+    [Column("gameID")]
+    public int GameId { get; set; }
+
+    [Column("abilityID")]
+    public int AbilityId { get; set; }
+
+    public Game? Game { get; set; }
+    public Ability? Ability { get; set; }
+}
+
+[Table("PlanetArea")]
+public class PlanetArea
+{
+    [Column("planetID")]
+    public int PlanetId { get; set; }
+
+    [Column("areaID")]
+    public int AreaId { get; set; }
+
+    public Planet? Planet { get; set; }
+    public Area? Area { get; set; }
+}
+
 [Table("GameCharacter")]
 public class GameCharacter
 {

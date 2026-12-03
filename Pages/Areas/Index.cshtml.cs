@@ -18,7 +18,8 @@ public class IndexModel(WikitroidContext db) : PageModel
     public List<Planet> Planets { get; private set; } = [];
     public bool IsFiltered => !string.IsNullOrWhiteSpace(Search) || PlanetId is not null;
 
-    public record AreaRow(int AreaId, string Name, int PlanetId, string PlanetName);
+    public record PlanetLink(int PlanetId, string Name);
+    public record AreaRow(int AreaId, string Name, List<PlanetLink> Planets);
 
     public async Task OnGetAsync()
     {
@@ -32,19 +33,22 @@ public class IndexModel(WikitroidContext db) : PageModel
         }
         if (PlanetId is int planetId)
         {
-            query = query.Where(a => a.PlanetId == planetId);
+            query = query.Where(a => a.PlanetAreas.Any(pa => pa.PlanetId == planetId));
         }
 
+        // Areas with no planet sort last when sorting by planet.
         query = Sort switch
         {
             "name_desc" => query.OrderByDescending(a => a.Name),
-            "planet" => query.OrderBy(a => a.Planet!.Name).ThenBy(a => a.Name),
-            "planet_desc" => query.OrderByDescending(a => a.Planet!.Name).ThenBy(a => a.Name),
+            "planet" => query.OrderBy(a => a.PlanetAreas.Min(pa => pa.Planet!.Name) ?? "\uffff").ThenBy(a => a.Name),
+            "planet_desc" => query.OrderByDescending(a => a.PlanetAreas.Min(pa => pa.Planet!.Name)).ThenBy(a => a.Name),
             _ => query.OrderBy(a => a.Name),
         };
 
         Areas = await PaginatedList<AreaRow>.CreateAsync(
-            query.Select(a => new AreaRow(a.AreaId, a.Name, a.PlanetId, a.Planet!.Name)),
+            query.Select(a => new AreaRow(a.AreaId, a.Name,
+                a.PlanetAreas.OrderBy(pa => pa.Planet!.Name)
+                    .Select(pa => new PlanetLink(pa.PlanetId, pa.Planet!.Name)).ToList())),
             PageNumber);
     }
 }

@@ -9,7 +9,7 @@
         <div>
             <p class="kicker">Star Map · Area #@Model.Area.AreaId</p>
             <h1>@Model.Area.Name</h1>
-            <p class="sub">Located on @Model.Area.Planet!.Name</p>
+            <p class="sub">Found on @Model.Planets.Count planet(s)</p>
         </div>
     </div>
     <div class="page-actions">
@@ -19,29 +19,19 @@
     </div>
 </div>
 
-<div class="grid-2">
-    <section class="panel" aria-labelledby="planet-heading">
-        <h2 id="planet-heading">@Icons.Get("starmap") Planet</h2>
-        <dl class="detail-list">
-            <dt>Area</dt><dd>@Model.Area.Name</dd>
-            <dt>Planet</dt><dd><a asp-page="/Planets/Details" asp-route-id="@Model.Area.PlanetId">@Model.Area.Planet.Name</a></dd>
-        </dl>
-        <p class="muted">Each area belongs to a single planet. Change it from the edit page or the planet's details page.</p>
-    </section>
-    <section class="panel" aria-labelledby="neighbours-heading">
-        <h2 id="neighbours-heading">@Icons.Get("area") Other areas on @Model.Area.Planet.Name</h2>
-        @if (Model.Neighbours.Count == 0)
-        {
-            <p class="empty">No other areas charted on this planet.</p>
-        }
-        else
-        {
-            <ul class="link-list">
-                @foreach (var a in Model.Neighbours)
-                {
-                    <li><a asp-page="Details" asp-route-id="@a.AreaId">@a.Name</a></li>
-                }
-            </ul>
-        }
-    </section>
-</div>
+<section class="panel" aria-labelledby="planets-heading">
+    <h2 id="planets-heading">@Icons.Get("starmap") Planets</h2>
+    @if (Model.Planets.Count == 0)
+    {
+        <p class="empty">This area is not linked to any planet. Link it from the edit page or a planet's details page.</p>
+    }
+    else
+    {
+        <ul class="link-list">
+            @foreach (var p in Model.Planets)
+            {
+                <li><a asp-page="/Planets/Details" asp-route-id="@p.PlanetId">@p.Name</a></li>
+            }
+        </ul>
+    }
+</section>

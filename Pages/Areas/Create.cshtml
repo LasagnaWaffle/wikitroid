@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "New area";
     ViewData["Planets"] = Model.Planets;
+    ViewData["SelectedPlanets"] = Model.SelectedPlanets;
 }
 <div class="page-head">
     <div class="page-title">
@@ -15,18 +16,11 @@
 </div>
 
 <section class="panel panel-narrow">
-    @if (Model.Planets.Count == 0)
-    {
-        <p class="empty">Every area must be on a planet. <a asp-page="/Planets/Create">Chart a planet</a> first.</p>
-    }
-    else
-    {
-        <form method="post">
-            <partial name="_Form" for="Area" />
-            <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Save area</button>
-                <a class="btn btn-link" asp-page="Index">Cancel</a>
-            </div>
-        </form>
-    }
+    <form method="post">
+        <partial name="_Form" for="Area" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save area</button>
+            <a class="btn btn-link" asp-page="Index">Cancel</a>
+        </div>
+    </form>
 </section>

@@ -17,9 +17,16 @@
     <h2>Confirm deletion</h2>
     <dl class="detail-list">
         <dt>Name</dt><dd>@Model.Area.Name</dd>
-        <dt>Planet</dt><dd>@Model.Area.Planet!.Name</dd>
+        <dt>Planets</dt><dd>@(Model.PlanetNames.Count == 0 ? "None" : string.Join(", ", Model.PlanetNames))</dd>
     </dl>
-    <form method="post" data-confirm="Permanently delete &quot;@Model.Area.Name&quot; from @Model.Area.Planet.Name? This cannot be undone.">
+    <form method="post" data-confirm="Permanently delete &quot;@Model.Area.Name&quot;? This cannot be undone.">
+        @if (Model.PlanetNames.Count > 0)
+        {
+            <div class="alert alert-warning">
+                <span class="alert-tag">!</span>
+                <div>Deleting this area also removes its @Model.PlanetNames.Count planet link(s). The planets themselves are kept.</div>
+            </div>
+        }
         <div class="form-actions">
             <button type="submit" class="btn btn-danger">@Icons.Get("trash") Delete area</button>
             <a class="btn btn-link" asp-page="Details" asp-route-id="@Model.Area.AreaId">Cancel</a>

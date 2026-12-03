@@ -6,16 +6,13 @@ using Wikitroid.Models;
 
 namespace Wikitroid.Pages.Planets;
 
-/// <summary>
-/// Area.planetID is required, so an area always belongs to exactly one planet. "Unlinking" an area
-/// therefore means relocating it to another planet; areas from other planets can be transferred here.
-/// </summary>
 public class DetailsModel(WikitroidContext db) : HudPageModel
 {
     public Planet Planet { get; private set; } = default!;
-    public List<Area> Areas { get; private set; } = [];
-    public List<Area> OtherAreas { get; private set; } = [];
-    public List<Planet> OtherPlanets { get; private set; } = [];
+    public List<AreaOption> AreaOptions { get; private set; } = [];
+
+    /// <summary>An area in the checkbox list; OtherPlanets lists the other planets it is linked to.</summary>
+    public record AreaOption(int AreaId, string Name, bool Selected, List<string> OtherPlanets);
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
@@ -23,13 +20,42 @@ public class DetailsModel(WikitroidContext db) : HudPageModel
         if (planet is null) return MissingRecord("Planet");
         Planet = planet;
 
-        Areas = await db.Areas.AsNoTracking().Where(a => a.PlanetId == id).OrderBy(a => a.Name).ToListAsync();
-        OtherAreas = await db.Areas.AsNoTracking().Include(a => a.Planet)
-            .Where(a => a.PlanetId != id)
-            .OrderBy(a => a.Planet!.Name).ThenBy(a => a.Name)
+        var areas = await db.Areas.AsNoTracking()
+            .OrderBy(a => a.Name)
+            .Select(a => new
+            {
+                a.AreaId,
+                a.Name,
+                PlanetIds = a.PlanetAreas.Select(pa => pa.PlanetId).ToList(),
+                OtherPlanets = a.PlanetAreas.Where(pa => pa.PlanetId != id).Select(pa => pa.Planet!.Name).ToList(),
+            })
             .ToListAsync();
-        OtherPlanets = await db.Planets.AsNoTracking().Where(p => p.PlanetId != id).OrderBy(p => p.Name).ToListAsync();
+
+        AreaOptions = areas
+            .Select(a => new AreaOption(a.AreaId, a.Name, a.PlanetIds.Contains(id), a.OtherPlanets))
+            .OrderByDescending(a => a.Selected).ThenBy(a => a.Name)
+            .ToList();
         return Page();
+    }
+
+    public async Task<IActionResult> OnPostAreasAsync(int id, int[]? selectedAreas)
+    {
+        var planet = await db.Planets.Include(p => p.PlanetAreas).FirstOrDefaultAsync(p => p.PlanetId == id);
+        if (planet is null) return MissingRecord("Planet");
+
+        var wanted = (selectedAreas ?? []).Distinct().ToList();
+        var validIds = await db.Areas.Where(a => wanted.Contains(a.AreaId)).Select(a => a.AreaId).ToListAsync();
+        var current = planet.PlanetAreas.Select(pa => pa.AreaId).ToHashSet();
+
+        var removed = planet.PlanetAreas.Where(pa => !validIds.Contains(pa.AreaId)).ToList();
+        var added = validIds.Where(aid => !current.Contains(aid)).ToList();
+        db.PlanetAreas.RemoveRange(removed);
+        db.PlanetAreas.AddRange(added.Select(aid => new PlanetArea { PlanetId = id, AreaId = aid }));
+
+        var summary = added.Count == 0 && removed.Count == 0
+            ? "no changes"
+            : $"{added.Count} added, {removed.Count} removed";
+        return await SaveAsync(id, $"Areas for {planet.Name} saved ({summary}).");
     }
 
     public async Task<IActionResult> OnPostQuickAddAsync(int id, string? newAreaName)
@@ -43,74 +69,31 @@ public class DetailsModel(WikitroidContext db) : HudPageModel
             FlashError("Enter a name for the new area.");
             return RedirectToPage(new { id });
         }
-        if (name.Length > 50)
+        if (name.Length > 100)
         {
-            FlashError("Area names can be at most 50 characters.");
-            return RedirectToPage(new { id });
-        }
-        if (await db.Areas.AnyAsync(a => a.PlanetId == id && a.Name == name))
-        {
-            FlashError($"{planet.Name} already has an area named \"{name}\".");
+            FlashError("Area names can be at most 100 characters.");
             return RedirectToPage(new { id });
         }
 
-        db.Areas.Add(new Area { Name = name, PlanetId = id });
-        return await SaveAsync(id, $"Area \"{name}\" was added to {planet.Name}.");
-    }
-
-    public async Task<IActionResult> OnPostTransferAsync(int id, int[]? transferAreas)
-    {
-        var planet = await db.Planets.FindAsync(id);
-        if (planet is null) return MissingRecord("Planet");
-
-        var ids = (transferAreas ?? []).Distinct().ToList();
-        if (ids.Count == 0)
+        var existing = await db.Areas.Include(a => a.PlanetAreas).FirstOrDefaultAsync(a => a.Name == name);
+        if (existing is not null)
         {
-            FlashError("Tick at least one area to transfer.");
-            return RedirectToPage(new { id });
+            if (existing.PlanetAreas.Any(pa => pa.PlanetId == id))
+            {
+                FlashError($"\"{existing.Name}\" is already linked to {planet.Name}.");
+                return RedirectToPage(new { id });
+            }
+
+            db.PlanetAreas.Add(new PlanetArea { PlanetId = id, AreaId = existing.AreaId });
+            return await SaveAsync(id, $"An area named \"{existing.Name}\" already existed, so it was linked to {planet.Name} instead of creating a duplicate.");
         }
 
-        var areas = await db.Areas.Where(a => ids.Contains(a.AreaId) && a.PlanetId != id).ToListAsync();
-        var existingNames = await db.Areas.Where(a => a.PlanetId == id).Select(a => a.Name).ToListAsync();
-        var clashes = areas
-            .Where(a => existingNames.Contains(a.Name, StringComparer.OrdinalIgnoreCase))
-            .Select(a => a.Name)
-            .Concat(areas.GroupBy(a => a.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-        if (clashes.Count > 0)
+        db.Areas.Add(new Area
         {
-            FlashError($"{planet.Name} already has areas named {string.Join(", ", clashes.Select(n => $"\"{n}\""))}. Nothing was transferred.");
-            return RedirectToPage(new { id });
-        }
-
-        foreach (var area in areas) area.PlanetId = id;
-        return await SaveAsync(id, $"Transferred {areas.Count} area(s) to {planet.Name}.");
-    }
-
-    public async Task<IActionResult> OnPostRelocateAsync(int id, int areaId, int targetPlanetId)
-    {
-        var area = await db.Areas.FirstOrDefaultAsync(a => a.AreaId == areaId && a.PlanetId == id);
-        if (area is null)
-        {
-            FlashError("That area is no longer on this planet.");
-            return RedirectToPage(new { id });
-        }
-
-        var target = await db.Planets.FindAsync(targetPlanetId);
-        if (target is null || target.PlanetId == id)
-        {
-            FlashError("Choose a different planet to move the area to.");
-            return RedirectToPage(new { id });
-        }
-        if (await db.Areas.AnyAsync(a => a.PlanetId == targetPlanetId && a.Name == area.Name))
-        {
-            FlashError($"{target.Name} already has an area named \"{area.Name}\".");
-            return RedirectToPage(new { id });
-        }
-
-        area.PlanetId = targetPlanetId;
-        return await SaveAsync(id, $"\"{area.Name}\" was moved to {target.Name}.");
+            Name = name,
+            PlanetAreas = { new PlanetArea { PlanetId = id } },
+        });
+        return await SaveAsync(id, $"Area \"{name}\" was created and linked to {planet.Name}.");
     }
 
     private async Task<IActionResult> SaveAsync(int id, string successMessage)

@@ -17,23 +17,23 @@
     <h2>Confirm deletion</h2>
     <dl class="detail-list">
         <dt>Name</dt><dd>@Model.Planet.Name</dd>
-        <dt>Areas</dt><dd>@Model.AreaCount</dd>
+        <dt>Linked areas</dt><dd>@Model.AreaLinks</dd>
     </dl>
 
     <form method="post" data-confirm="Permanently delete &quot;@Model.Planet.Name&quot;? This cannot be undone.">
-        @if (Model.AreaCount > 0)
+        @if (Model.AreaLinks > 0)
         {
             <div class="alert alert-warning">
                 <span class="alert-tag">!</span>
-                <div>
-                    @Model.Planet.Name has @Model.AreaCount area(s). The database will refuse the delete while they exist.
-                    To keep them, <a asp-page="Details" asp-route-id="@Model.Planet.PlanetId">move them to another planet</a> first.
-                </div>
+                <div>Deleting this planet also removes its @Model.AreaLinks area link(s). The areas themselves are kept.</div>
             </div>
+        }
+        @if (Model.ExclusiveAreas > 0)
+        {
             <label class="check">
-                <input type="checkbox" name="deleteAreas" value="true" />
+                <input type="checkbox" name="deleteExclusiveAreas" value="true" />
                 <span class="check-box" aria-hidden="true"></span>
-                <span class="check-text">Also permanently delete its @Model.AreaCount area(s).</span>
+                <span class="check-text">Also permanently delete the @Model.ExclusiveAreas area(s) that are only on this planet. Otherwise they are kept with no planet.</span>
             </label>
         }
         <div class="form-actions">
